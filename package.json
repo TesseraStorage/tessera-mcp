@@ -1,0 +1,40 @@
+{
+  "name": "tessera-storage-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Tessera storage — upload, download, list and status for AI agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "tessera-mcp": "bin/tessera-mcp.js",
+    "tessera-storage-mcp": "bin/tessera-mcp.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/tessera-mcp.js",
+    "test": "node --test test/smoke.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "modelcontextprotocol",
+    "tessera",
+    "storage",
+    "ai-agents"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TesseraStorage/tessera-mcp.git"
+  },
+  "homepage": "https://github.com/TesseraStorage/tessera-mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
