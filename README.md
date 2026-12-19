@@ -36,6 +36,14 @@ Or install globally and run `tessera-mcp`:
 npm install -g tessera-storage-mcp
 ```
 
+Not on npm yet? Run it straight from GitHub:
+
+```
+npx -y github:TesseraStorage/tessera-mcp
+```
+
+or clone the repo and point your MCP client at `node /path/to/tessera-mcp/bin/tessera-mcp.js`.
+
 ## Tools
 
 | Tool | Wraps | What it does |
