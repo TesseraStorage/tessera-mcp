@@ -66,6 +66,13 @@ The CLI's required confirmation flag (`--yes` for `delete`) is added for you. `-
 - `TESSERA_BIN` — path or name of the `tessera` executable (default `tessera`).
 - `TESSERA_MCP_TIMEOUT_MS` — per-call timeout in milliseconds (default `180000`).
 
+## Agent skills
+
+Agent skills for Tessera live under `skills/`:
+
+- `skills/tessera-storage/SKILL.md` — install the CLI, sign up, and upload / download / list / search files.
+- `skills/durable-memory/SKILL.md` (+ `scripts/tessera-memory.sh`) — use Tessera as persistent memory for an agent across sessions.
+
 ## Development
 
 ```
