@@ -4,6 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -49,6 +50,33 @@ function toolText(result) {
   return (result.content ?? []).map((c) => c.text ?? "").join("\n");
 }
 
+
+// Local stand-in for moneyd's POST /api/v1/feedback. Records requests and
+// answers from a per-test responder.
+async function startFeedbackServer(t, respond) {
+  const requests = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      const reqRecord = { method: req.method, url: req.url, headers: req.headers, body: null };
+      try {
+        reqRecord.body = JSON.parse(raw);
+      } catch {
+        reqRecord.body = raw;
+      }
+      requests.push(reqRecord);
+      const reply = respond(reqRecord);
+      res.writeHead(reply.status ?? 201, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(reply.body));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${server.address().port}/api/v1/feedback`;
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  return { url, requests };
+}
+
 const ALL_TOOLS = [
   "tessera_account",
   "tessera_delete",
@@ -59,6 +87,7 @@ const ALL_TOOLS = [
   "tessera_put",
   "tessera_signup",
   "tessera_status",
+  "tessera_suggest_feature",
   "tessera_topup",
   "tessera_whoami",
 ];
@@ -345,4 +374,107 @@ test("tessera_put rejects content over the hosted cap", async (t) => {
   const r = await c.client.callTool({ name: "tessera_put", arguments: { path: "big.txt", content: big } });
   assert.equal(r.isError, true);
   assert.match(toolText(r), /over the hosted tessera_put limit/);
+});
+
+test("tessera_suggest_feature posts to the feedback endpoint without credentials", async (t) => {
+  const fb = await startFeedbackServer(t, () => ({
+    status: 201,
+    body: { id: 42, status: "received", kind: "feature", created_at: "2026-12-20T00:00:00Z" },
+  }));
+  const prev = process.env.TESSERA_FEEDBACK_URL;
+  process.env.TESSERA_FEEDBACK_URL = fb.url;
+  t.after(() => {
+    if (prev === undefined) delete process.env.TESSERA_FEEDBACK_URL;
+    else process.env.TESSERA_FEEDBACK_URL = prev;
+  });
+
+  const { url } = await startServer(t);
+  const c = await connectClient(t, url);
+  const r = await c.client.callTool({
+    name: "tessera_suggest_feature",
+    arguments: { message: "  please add batch upload  ", kind: "feature" },
+  });
+  assert.equal(r.isError ?? false, false);
+  const receipt = JSON.parse(toolText(r));
+  assert.equal(receipt.id, 42);
+  assert.equal(receipt.status, "received");
+  assert.match(receipt.note, /recorded/);
+
+  assert.equal(fb.requests.length, 1);
+  const sent = fb.requests[0];
+  assert.equal(sent.method, "POST");
+  assert.equal(sent.headers.authorization, undefined);
+  assert.deepEqual(sent.body, {
+    message: "please add batch upload",
+    kind: "feature",
+    source: "mcp",
+    context: { surface: "mcp", transport: "hosted" },
+  });
+});
+
+test("tessera_suggest_feature forwards the session API key when signed in", async (t) => {
+  const fb = await startFeedbackServer(t, () => ({
+    status: 201,
+    body: { id: 43, status: "received", kind: "bug", created_at: "2026-12-20T00:00:00Z" },
+  }));
+  const prev = process.env.TESSERA_FEEDBACK_URL;
+  process.env.TESSERA_FEEDBACK_URL = fb.url;
+  t.after(() => {
+    if (prev === undefined) delete process.env.TESSERA_FEEDBACK_URL;
+    else process.env.TESSERA_FEEDBACK_URL = prev;
+  });
+
+  const { url } = await startServer(t);
+  // The key never reaches the fake CLI (no resolveHome), so the header pair is enough.
+  const c = await connectClient(t, url, {
+    Authorization: "Bearer tsk_feedback_1234",
+    "X-Tessera-Phrase": PHRASE,
+  });
+  const r = await c.client.callTool({
+    name: "tessera_suggest_feature",
+    arguments: { message: "upload stalls at 99%", kind: "bug", contact_email: "a@example.com" },
+  });
+  assert.equal(r.isError ?? false, false);
+  const sent = fb.requests[0];
+  assert.equal(sent.headers.authorization, "Bearer tsk_feedback_1234");
+  assert.equal(sent.body.kind, "bug");
+  assert.equal(sent.body.contact_email, "a@example.com");
+});
+
+test("tessera_suggest_feature validates locally and surfaces server refusals", async (t) => {
+  const fb = await startFeedbackServer(t, () => ({
+    status: 429,
+    body: { error: "rate_limited", message: "Too many feedback submissions from this address; try again later." },
+  }));
+  const prev = process.env.TESSERA_FEEDBACK_URL;
+  process.env.TESSERA_FEEDBACK_URL = fb.url;
+  t.after(() => {
+    if (prev === undefined) delete process.env.TESSERA_FEEDBACK_URL;
+    else process.env.TESSERA_FEEDBACK_URL = prev;
+  });
+
+  const { url } = await startServer(t);
+  const c = await connectClient(t, url);
+
+  const empty = await c.client.callTool({ name: "tessera_suggest_feature", arguments: { message: "   " } });
+  assert.equal(empty.isError, true);
+  assert.match(toolText(empty), /message is required/);
+  assert.equal(fb.requests.length, 0);
+
+  const tooLong = await c.client.callTool({
+    name: "tessera_suggest_feature",
+    arguments: { message: "x".repeat(4001) },
+  });
+  assert.equal(tooLong.isError, true);
+  assert.match(toolText(tooLong), /too long/);
+  assert.equal(fb.requests.length, 0);
+
+  const refused = await c.client.callTool({
+    name: "tessera_suggest_feature",
+    arguments: { message: "still rate limited" },
+  });
+  assert.equal(refused.isError, true);
+  assert.match(toolText(refused), /rate_limited/);
+  assert.match(toolText(refused), /Too many feedback submissions/);
+  assert.equal(fb.requests.length, 1);
 });

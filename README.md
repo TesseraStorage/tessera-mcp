@@ -67,6 +67,7 @@ or clone the repo and point your MCP client at `node /path/to/tessera-mcp/bin/te
 | `tessera_download` | `tessera download <path> [--out <file>]` | Download a stored file (SHA-256 verified) to a local path. |
 | `tessera_find` | `tessera find <pattern> [--content] --json` | Search paths, optionally file contents. |
 | `tessera_topup` | `tessera topup <amount> [--asset <code>] --json` | Start a top-up: returns a deposit address / invoice for the USD amount ($5–$10,000). |
+| `tessera_suggest_feature` | — (HTTP, `POST /api/v1/feedback`) | Send feedback or a feature request to Tessera. Works without signing in; includes the session API key when known. |
 | `tessera_signup` | `tessera signup --json` | Create an account and log in. Shows a one-time API key + recovery phrase; pass `secrets_file` to write them to a 0600 file. |
 | `tessera_delete` | `tessera delete <path> [--purge] --yes` | Move a file/folder to trash, or delete permanently with `purge`. |
 
@@ -76,6 +77,10 @@ The CLI's required confirmation flag (`--yes` for `delete`) is added for you. `-
 
 - `TESSERA_BIN` — path or name of the `tessera` executable (default `tessera`).
 - `TESSERA_MCP_TIMEOUT_MS` — per-call timeout in milliseconds (default `180000`).
+- `TESSERA_FEEDBACK_URL` — override the feedback endpoint (default: the
+  `billing_api_url` from the CLI config + `/feedback`, else
+  `https://tessera.storage/api/v1/feedback`).
+- `TESSERA_FEEDBACK_TIMEOUT_MS` — feedback call timeout in milliseconds (default `15000`).
 
 ## Hosted (remote) endpoint
 
@@ -89,8 +94,8 @@ content-based instead of path-based: `tessera_put` takes the content itself (utf
 base64, default cap 4 MiB per call) and `tessera_get` returns it (with optional
 `offset`/`length`/`encoding`); `tessera_upload` / `tessera_download` are replaced by
 those two. `tessera_signup`, `tessera_login`, `tessera_status`, `tessera_whoami`,
-`tessera_account`, `tessera_list`, `tessera_find`, `tessera_delete` and `tessera_topup`
-are the same as the stdio tools.
+`tessera_account`, `tessera_list`, `tessera_find`, `tessera_delete`, `tessera_topup`
+and `tessera_suggest_feature` are the same as the stdio tools.
 
 Authentication: send the CLI's API key and recovery phrase as headers on requests —
 `Authorization: Bearer tsk_...` and `X-Tessera-Phrase: <12-word recovery phrase>` — or

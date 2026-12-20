@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { createServer } from "node:http";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
@@ -36,6 +37,7 @@ test("lists the tessera tools", async () => {
         "tessera_list",
         "tessera_signup",
         "tessera_status",
+        "tessera_suggest_feature",
         "tessera_topup",
         "tessera_upload",
         "tessera_whoami",
@@ -108,5 +110,45 @@ test("missing CLI reports how to install it", async () => {
     assert.match(r.content[0].text, /install\.sh/);
   } finally {
     await client.close();
+  }
+});
+
+test("tessera_suggest_feature posts to the feedback endpoint from the stdio server", async () => {
+  const seen = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (c) => (raw += c));
+    req.on("end", () => {
+      seen.push({ headers: req.headers, body: JSON.parse(raw) });
+      res.writeHead(201, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ id: 7, status: "received", kind: "other", created_at: "2026-12-20T00:00:00Z" }));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const home = mkdtempSync(join(tmpdir(), "tessera-mcp-home-"));
+  const client = await connect({
+    TESSERA_BIN: here("./fake-tessera.sh"),
+    TESSERA_HOME: home,
+    TESSERA_FEEDBACK_URL: `http://127.0.0.1:${server.address().port}/api/v1/feedback`,
+  });
+  try {
+    const r = await client.callTool({
+      name: "tessera_suggest_feature",
+      arguments: { message: "add a --prefix flag", kind: "other" },
+    });
+    assert.equal(r.isError ?? false, false);
+    const receipt = JSON.parse(r.content[0].text);
+    assert.equal(receipt.id, 7);
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0].headers.authorization, undefined);
+    assert.deepEqual(seen[0].body, {
+      message: "add a --prefix flag",
+      kind: "other",
+      source: "mcp",
+      context: { surface: "mcp", transport: "stdio" },
+    });
+  } finally {
+    await client.close();
+    await new Promise((resolve) => server.close(resolve));
   }
 });
