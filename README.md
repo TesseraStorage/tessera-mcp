@@ -4,6 +4,15 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI
 
 It is a local **stdio** server. It keeps no state of its own and makes no network calls of its own — every tool shells out to the official `tessera` CLI on the machine it runs on.
 
+## Try online on Glama
+
+[![tessera-mcp MCP server](https://glama.ai/mcp/servers/TesseraStorage/tessera-mcp/badges/score.svg)](https://glama.ai/mcp/servers/TesseraStorage/tessera-mcp)
+
+See the [Glama listing](https://glama.ai/mcp/servers/TesseraStorage/tessera-mcp) to:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
+
 ## Requirements
 
 - Node.js 18 or newer.
