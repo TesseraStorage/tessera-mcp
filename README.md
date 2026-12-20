@@ -4,6 +4,8 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI
 
 It is a local **stdio** server. It keeps no state of its own and makes no network calls of its own — every tool shells out to the official `tessera` CLI on the machine it runs on.
 
+There is also a **hosted (remote) HTTP mode** — see [Hosted (remote) endpoint](#hosted-remote-endpoint) below — for agents that cannot spawn a local process.
+
 ## Try online on Glama
 
 [![tessera-mcp MCP server](https://glama.ai/mcp/servers/TesseraStorage/tessera-mcp/badges/score.svg)](https://glama.ai/mcp/servers/TesseraStorage/tessera-mcp)
@@ -75,6 +77,45 @@ The CLI's required confirmation flag (`--yes` for `delete`) is added for you. `-
 - `TESSERA_BIN` — path or name of the `tessera` executable (default `tessera`).
 - `TESSERA_MCP_TIMEOUT_MS` — per-call timeout in milliseconds (default `180000`).
 
+## Hosted (remote) endpoint
+
+`tessera-mcp-http` serves the same CLI-backed tools to remote MCP clients over the
+MCP Streamable HTTP transport, so an agent can connect with a URL and headers instead
+of spawning a local process. Run it with `tessera-mcp-http` (or `npm run start:http`);
+it listens on `127.0.0.1:8137` at `/mcp` by default.
+
+Because the server cannot see the caller's filesystem, the hosted tool set is
+content-based instead of path-based: `tessera_put` takes the content itself (utf-8 or
+base64, default cap 4 MiB per call) and `tessera_get` returns it (with optional
+`offset`/`length`/`encoding`); `tessera_upload` / `tessera_download` are replaced by
+those two. `tessera_signup`, `tessera_login`, `tessera_status`, `tessera_whoami`,
+`tessera_account`, `tessera_list`, `tessera_find`, `tessera_delete` and `tessera_topup`
+are the same as the stdio tools.
+
+Authentication: send the CLI's API key and recovery phrase as headers on requests —
+`Authorization: Bearer tsk_...` and `X-Tessera-Phrase: <12-word recovery phrase>` — or
+call `tessera_signup` inside a session to create an account (it returns the API key and
+phrase once; save them and send them as headers next time). Each credential pair gets
+its own isolated CLI config home under the accounts directory; the recovery phrase is
+passed to the CLI on login and is not stored on disk. Missing credentials come back as
+a tool error (`isError: true`) explaining the headers, not an HTTP 401.
+
+Endpoints on the configured path: `POST` for JSON-RPC (stateful sessions via
+`Mcp-Session-Id`, JSON responses), `GET` for the descriptor (or SSE when
+`Accept: text/event-stream`), `DELETE` to end a session, `OPTIONS` for CORS preflight,
+and `GET /healthz` for liveness.
+
+Hosted-mode environment:
+
+- `TESSERA_MCP_HOST` (default `127.0.0.1`), `TESSERA_MCP_PORT` (default `8137`),
+  `TESSERA_MCP_PATH` (default `/mcp`).
+- `TESSERA_MCP_ACCOUNTS_DIR` — where per-credential CLI homes live (default
+  `~/.cache/tessera-mcp/accounts`).
+- `TESSERA_MCP_MAX_PUT_BYTES` (default `4194304`), `TESSERA_MCP_MAX_BODY_BYTES`
+  (default `8388608`), `TESSERA_MCP_MAX_SESSIONS` (default `200`),
+  `TESSERA_MCP_IDLE_MS` (default `1800000`), `TESSERA_MCP_REQUEST_TIMEOUT_MS`
+  (default `240000`), `TESSERA_MCP_LOG=1` for one access line per request.
+
 ## Agent skills
 
 Agent skills for Tessera live under `skills/`:
@@ -89,7 +130,10 @@ npm install
 npm test
 ```
 
-The tests use a stub CLI (`test/fake-tessera.sh`) over a real MCP client/server stdio connection, so they need no account or network.
+The tests use stub CLIs (`test/fake-tessera.sh`, `test/fake-tessera-hosted.sh`) over real MCP
+client/server connections, so they need no account or network. `scripts/proof-real-cli.mjs` is a
+manual proof driver that runs the hosted endpoint against the real `tessera` CLI (see its header
+for the env it needs).
 
 ## License
 

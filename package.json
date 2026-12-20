@@ -7,7 +7,8 @@
   "type": "module",
   "bin": {
     "tessera-mcp": "bin/tessera-mcp.js",
-    "tessera-storage-mcp": "bin/tessera-mcp.js"
+    "tessera-storage-mcp": "bin/tessera-mcp.js",
+    "tessera-mcp-http": "bin/tessera-mcp-http.js"
   },
   "files": [
     "bin",
@@ -21,7 +22,8 @@
   },
   "scripts": {
     "start": "node bin/tessera-mcp.js",
-    "test": "node --test test/smoke.test.mjs"
+    "start:http": "node bin/tessera-mcp-http.js",
+    "test": "node --test test/smoke.test.mjs test/hosted.test.mjs"
   },
   "keywords": [
     "mcp",
