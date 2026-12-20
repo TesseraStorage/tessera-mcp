@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.TesseraStorage/tessera-mcp",
+  "title": "Tessera Storage",
+  "description": "Storage for AI agents via MCP: upload, download, list, search and top up Tessera files.",
+  "version": "0.1.0",
+  "websiteUrl": "https://tessera.storage",
+  "repository": {
+    "url": "https://github.com/TesseraStorage/tessera-mcp",
+    "source": "github",
+    "id": "1502923743"
+  },
+  "icons": [
+    {
+      "src": "https://tessera.storage/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"],
+      "theme": "dark"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "tessera-storage-mcp",
+      "version": "0.1.0",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TESSERA_BIN",
+          "description": "Path to the tessera CLI binary (default: tessera on PATH).",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "TESSERA_MCP_TIMEOUT_MS",
+          "description": "Per-command timeout in milliseconds (default: 180000).",
+          "format": "number",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
