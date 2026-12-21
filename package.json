@@ -25,7 +25,8 @@
   "scripts": {
     "start": "node bin/tessera-mcp.js",
     "start:http": "node bin/tessera-mcp-http.js",
-    "test": "node --test test/smoke.test.mjs test/hosted.test.mjs"
+    "test": "node --test test/smoke.test.mjs test/hosted.test.mjs",
+    "test:real-cli": "node --test test/real-cli.test.mjs"
   },
   "keywords": [
     "mcp",

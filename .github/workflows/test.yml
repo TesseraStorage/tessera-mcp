@@ -19,3 +19,34 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: npm install
       - run: npm test
+
+  # Runs the server against the latest PUBLISHED tessera CLI release (not the
+  # fake shell stub) so subcommand/flag drift in the real binary is caught
+  # here before it reaches users. Needs no account: only tools/list, --help
+  # surfaces and the not-logged-in error path are exercised.
+  real-cli-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download latest released tessera CLI and verify SHA256SUMS
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/tessera-cli"
+          mkdir -p "$dir"
+          base="https://github.com/TesseraStorage/tessera-cli/releases/latest/download"
+          curl -fsSL -o "$dir/tessera-linux-amd64" "$base/tessera-linux-amd64"
+          curl -fsSL -o "$dir/SHA256SUMS" "$base/SHA256SUMS"
+          cd "$dir"
+          awk '$2 == "tessera-linux-amd64" { print }' SHA256SUMS | sha256sum -c -
+          mv tessera-linux-amd64 tessera
+          chmod +x tessera
+          ./tessera version
+      - run: npm install
+      - name: Run tests against the real CLI binary
+        run: node --test test/real-cli.test.mjs
+        env:
+          TESSERA_BIN: ${{ runner.temp }}/tessera-cli/tessera
+
