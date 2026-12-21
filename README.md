@@ -47,7 +47,7 @@ Or install globally and run `tessera-mcp`:
 npm install -g tessera-storage-mcp
 ```
 
-Not on npm yet? Run it straight from GitHub:
+Or run it straight from GitHub without publishing to a registry:
 
 ```
 npx -y github:TesseraStorage/tessera-mcp
