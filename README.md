@@ -128,6 +128,12 @@ Agent skills for Tessera live under `skills/`:
 - `skills/tessera-storage/SKILL.md` — install the CLI, sign up, and upload / download / list / search files.
 - `skills/durable-memory/SKILL.md` (+ `scripts/tessera-memory.sh`) — use Tessera as persistent memory for an agent across sessions.
 
+They follow the [Agent Skills](https://agentskills.io) layout and ship as a Claude Code plugin
+marketplace (see `.claude-plugin/marketplace.json`):
+
+- Claude Code: `/plugin marketplace add TesseraStorage/tessera-mcp`, then `/plugin install tessera@tessera-skills`
+- Any agent supported by the `skills` CLI: `npx skills add TesseraStorage/tessera-mcp`
+
 ## Development
 
 ```

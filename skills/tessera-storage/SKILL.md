@@ -1,6 +1,7 @@
 ---
 name: tessera-storage
 description: Store, retrieve, list and search files on Tessera decentralized storage using the tessera CLI. Use when an agent needs durable storage that outlives the session or moves between machines — backups, file sharing, persistent notes — without cloud credentials.
+license: MIT
 ---
 
 # Tessera storage

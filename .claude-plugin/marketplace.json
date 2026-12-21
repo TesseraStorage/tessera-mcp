@@ -1,0 +1,23 @@
+{
+  "name": "tessera-skills",
+  "owner": {
+    "name": "TesseraStorage",
+    "email": "info@tessera.storage"
+  },
+  "metadata": {
+    "description": "Agent skills for Tessera: decentralized file storage and durable agent memory",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "tessera",
+      "description": "Store, retrieve, list and search files on Tessera decentralized storage using the tessera CLI, and give an agent persistent memory across sessions",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/tessera-storage",
+        "./skills/durable-memory"
+      ]
+    }
+  ]
+}

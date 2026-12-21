@@ -1,6 +1,7 @@
 ---
 name: durable-memory
 description: Give an agent persistent memory across sessions by storing notes, journals and state on Tessera decentralized storage. Use when the agent should remember things between runs, hand off context to a later session, or share state between machines.
+license: MIT
 ---
 
 # Durable memory on Tessera
