@@ -128,6 +128,8 @@ Hosted-mode environment:
 
 ## Agent skills
 
+[![skills.sh](https://skills.sh/b/TesseraStorage/tessera-mcp)](https://skills.sh/TesseraStorage/tessera-mcp)
+
 Agent skills for Tessera live under `skills/`:
 
 - `skills/tessera-storage/SKILL.md` — install the CLI, sign up, and upload / download / list / search files.
