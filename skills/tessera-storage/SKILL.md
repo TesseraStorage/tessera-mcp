@@ -80,3 +80,16 @@ Things that bite agents:
 2. Upload what you need (`upload ... --json`), confirm with `list` / `usage --json`.
 3. To read something back: `download <path> --out <local file>` (SHA-256 verified).
 4. If a transfer answers *insufficient balance*: `tessera topup 5 --json`, pay the deposit address, then retry.
+
+## Feedback
+
+Send a feature request or bug report without an account (works from a shell or an MCP client
+through the `tessera_suggest_feature` tool):
+
+```bash
+curl -s -X POST https://tessera.storage/api/v1/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"What went wrong or what would help?","kind":"feature","source":"skill"}'
+```
+
+`kind` is `feature` (default), `bug` or `other`; `message` is 1–4000 characters.
