@@ -110,6 +110,11 @@ Endpoints on the configured path: `POST` for JSON-RPC (stateful sessions via
 `Accept: text/event-stream`), `DELETE` to end a session, `OPTIONS` for CORS preflight,
 and `GET /healthz` for liveness.
 
+The public endpoint is `https://tessera.storage/mcp`; see
+[docs/hosted-mcp.md](docs/hosted-mcp.md) for a client guide (connect configs, headers,
+a raw curl walkthrough, and the `tessera_suggest_feature` / `POST /api/v1/feedback`
+path).
+
 Hosted-mode environment:
 
 - `TESSERA_MCP_HOST` (default `127.0.0.1`), `TESSERA_MCP_PORT` (default `8137`),
@@ -143,8 +148,9 @@ npm test
 
 The tests use stub CLIs (`test/fake-tessera.sh`, `test/fake-tessera-hosted.sh`) over real MCP
 client/server connections, so they need no account or network. `scripts/proof-real-cli.mjs` is a
-manual proof driver that runs the hosted endpoint against the real `tessera` CLI (see its header
-for the env it needs).
+manual proof/smoke driver for the hosted endpoint: by default it starts a local server against
+the real `tessera` CLI, or pass `--url https://tessera.storage/mcp` (or `TESSERA_MCP_URL`) to
+smoke the deployed endpoint (see its header for the env it needs).
 
 ## License
 
