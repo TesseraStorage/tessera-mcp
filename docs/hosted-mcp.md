@@ -59,8 +59,8 @@ the local stdio server instead.
 
 ## Tools
 
-The tool set is listed in the endpoint descriptor (`GET` on the URL) and in
-[tools/list](https://modelcontextprotocol.io). In the hosted server:
+The tool set is listed in the endpoint descriptor (`GET` on the URL) and via the MCP
+`tools/list` method. In the hosted server:
 
 - content tools: `tessera_put` (path + content; UTF-8 or base64; default cap 4 MiB per
   call) and `tessera_get` (path + optional `offset` / `length` / `encoding`)
