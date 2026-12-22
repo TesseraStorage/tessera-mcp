@@ -149,7 +149,10 @@ npm test
 ```
 
 The tests use stub CLIs (`test/fake-tessera.sh`, `test/fake-tessera-hosted.sh`) over real MCP
-client/server connections, so they need no account or network. `scripts/proof-real-cli.mjs` is a
+client/server connections, so they need no account or network. `npm run test:real-cli` runs the
+same server against a real tessera binary (`TESSERA_BIN=/path/to/tessera`) and checks the CLI contract the server depends on — subcommand names, flag spellings,
+exit codes and the not-logged-in error shape; the CI `real-cli-smoke` job downloads the latest
+published release (SHA256SUMS-verified) and runs it. `scripts/proof-real-cli.mjs` is a
 manual proof/smoke driver for the hosted endpoint: by default it starts a local server against
 the real `tessera` CLI, or pass `--url https://tessera.storage/mcp` (or `TESSERA_MCP_URL`) to
 smoke the deployed endpoint (see its header for the env it needs).
