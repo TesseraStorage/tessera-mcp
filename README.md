@@ -136,6 +136,7 @@ Agent skills for Tessera live under `skills/`:
 
 - `skills/tessera-storage/SKILL.md` — install the CLI, sign up, and upload / download / list / search files.
 - `skills/durable-memory/SKILL.md` (+ `scripts/tessera-memory.sh`) — use Tessera as persistent memory for an agent across sessions.
+- `skills/agent-routines/SKILL.md` (+ `scripts/tessera-routines.mjs`) — per-action checkpoints, transcript archives, shared blackboards, artifact offload, versioned capability libraries, approval ledgers, and recovery/exit kits.
 
 They follow the [Agent Skills](https://agentskills.io) layout and ship as a Claude Code plugin
 marketplace (see `.claude-plugin/marketplace.json`):
@@ -150,8 +151,9 @@ npm install
 npm test
 ```
 
-The tests use stub CLIs (`test/fake-tessera.sh`, `test/fake-tessera-hosted.sh`) over real MCP
-client/server connections, so they need no account or network. `npm run test:real-cli` runs the
+The tests use stub CLIs (`test/fake-tessera.sh`, `test/fake-tessera-hosted.sh`,
+`test/fake-routines-cli.mjs`) over real MCP client/server connections or helper subprocesses,
+so they need no account or network. `npm run test:real-cli` runs the
 same server against a real tessera binary (`TESSERA_BIN=/path/to/tessera`) and checks the CLI contract the server depends on — subcommand names, flag spellings,
 exit codes and the not-logged-in error shape; the CI `real-cli-smoke` job downloads the latest
 published release (SHA256SUMS-verified) and runs it. `scripts/proof-real-cli.mjs` is a
