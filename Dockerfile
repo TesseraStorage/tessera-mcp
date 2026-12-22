@@ -1,7 +1,7 @@
 # Glama (and any container host) build for the tessera-mcp stdio server.
 # Answers initialize + tools/list with no secrets — every tool shells out to
 # the tessera CLI, which is installed here so tool calls work too.
-FROM node:22-slim
+FROM node:26-slim
 
 WORKDIR /app
 
