@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tessera": {
+      "command": "npx",
+      "args": ["-y", "-p", "tessera-storage-mcp", "tessera-mcp"]
+    }
+  }
+}
