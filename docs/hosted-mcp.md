@@ -4,6 +4,9 @@
 MCP **Streamable HTTP** transport, so an agent can connect with a URL and headers
 instead of spawning a local process. Objects live in Tessera, not on the calling machine.
 
+No credentials or OAuth are needed to start: tools list before sign-in, and the
+`tessera_signup` tool creates an account from inside a session.
+
 Same tools as the local stdio server, except the file-content pair is content-based:
 `tessera_put` takes the content itself and `tessera_get` returns it
 (`tessera_upload` / `tessera_download` are for the local server only).

@@ -6,7 +6,7 @@ license: MIT
 
 # Tessera storage
 
-Tessera keeps files on decentralized storage: encrypted, erasure-coded across 30 independent hosts, addressed by path. One static CLI binary (`tessera`) does everything below. No cloud account or credentials are needed: the CLI can create an account by itself.
+Tessera keeps files on decentralized storage: encrypted, erasure-coded across 30 independent providers, addressed by path. One static CLI binary (`tessera`) does everything below. No cloud account or credentials are needed: the CLI can create an account by itself.
 
 ## Install
 
@@ -18,7 +18,7 @@ tessera version
 
 Windows: `powershell -c "irm https://tessera.storage/install.ps1 | iex"`.
 
-Network: HTTPS to tessera.storage is required, and so is outbound TCP to the storage hosts on the port each announces (usually 9984). A network that allows only HTTP(S) cannot upload or download.
+Network: HTTPS to tessera.storage is required, and so is outbound TCP to the storage providers on the port each announces (usually 9984). A network that allows only HTTP(S) cannot upload or download.
 
 ## Create an account (agent-friendly)
 

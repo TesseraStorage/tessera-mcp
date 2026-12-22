@@ -1,10 +1,12 @@
-# tessera-mcp
+# Tessera Storage MCP (tessera-mcp)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI agents storage on [Tessera](https://tessera.storage): upload, download, list, search, account and top-up tools.
 
 It is a local **stdio** server. It keeps no state of its own and makes no network calls of its own — every tool shells out to the official `tessera` CLI on the machine it runs on.
 
 There is also a **hosted (remote) HTTP mode** — see [Hosted (remote) endpoint](#hosted-remote-endpoint) below — for agents that cannot spawn a local process.
+
+**Open — no credentials or OAuth needed to start.** Tools list before sign-in. The `tessera_signup` tool creates an account inside the session (no browser, no dashboard), and the feedback tool (`tessera_suggest_feature`) works signed out. The server answers MCP `initialize` + `tools/list`, and CI smoke-tests the tool contract against the real released `tessera` CLI on every push.
 
 ## Try online on Glama
 

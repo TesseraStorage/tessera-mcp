@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.TesseraStorage/tessera-mcp",
-  "title": "Tessera Storage",
-  "description": "Storage for AI agents via MCP: upload, download, list, search and top up Tessera files.",
+  "title": "Tessera Storage MCP",
+  "description": "Tessera Storage MCP — storage for AI agents: upload, download, list, search and top up files.",
   "version": "0.1.0",
   "websiteUrl": "https://tessera.storage",
   "repository": {

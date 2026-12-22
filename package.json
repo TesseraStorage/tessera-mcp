@@ -2,7 +2,7 @@
   "name": "tessera-storage-mcp",
   "version": "0.1.0",
   "mcpName": "io.github.TesseraStorage/tessera-mcp",
-  "description": "MCP server for Tessera storage \u2014 upload, download, list and status for AI agents",
+  "description": "Tessera Storage MCP — MCP server for Tessera storage: upload, download, list, search and account tools for AI agents",
   "license": "MIT",
   "type": "module",
   "bin": {
