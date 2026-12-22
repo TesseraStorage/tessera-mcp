@@ -1,0 +1,32 @@
+{
+  "name": "tessera-storage-mcp",
+  "displayName": "Tessera Storage MCP",
+  "version": "0.1.0",
+  "description": "Tessera Storage MCP for AI agents: upload, download, list, search and top-up tools over stdio or hosted HTTP. No OAuth or cloud credentials — an agent can sign up and self-provision.",
+  "author": {
+    "name": "TesseraStorage",
+    "email": "info@tessera.storage"
+  },
+  "publisher": "TesseraStorage",
+  "homepage": "https://github.com/TesseraStorage/tessera-mcp#readme",
+  "repository": "https://github.com/TesseraStorage/tessera-mcp",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "tessera",
+    "storage",
+    "mcp",
+    "files",
+    "agent-memory",
+    "ai-agents"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "storage",
+    "files",
+    "mcp",
+    "agent-memory"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}

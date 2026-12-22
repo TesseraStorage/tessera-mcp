@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tessera": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "-p", "tessera-storage-mcp", "tessera-mcp"]
+    }
+  }
+}

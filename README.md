@@ -144,6 +144,10 @@ marketplace (see `.claude-plugin/marketplace.json`):
 - Claude Code: `/plugin marketplace add TesseraStorage/tessera-mcp`, then `/plugin install tessera@tessera-skills`
 - Any agent supported by the `skills` CLI: `npx skills add TesseraStorage/tessera-mcp`
 
+The repository is also a Cursor plugin: `.cursor-plugin/plugin.json` bundles both skills
+(`skills/`) and the MCP server definition (`mcp.json`), so Cursor clients get the tools and
+the skills from one install.
+
 ## Development
 
 ```

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 96" width="288" height="96" fill="none" role="img" aria-label="Tessera">
+  <!-- Header lockup for the hosted checkout page: the tessera mark (a tile of
+       a mosaic, solid and hollow tiles for the data/parity split) plus the
+       wordmark. The hosted page header renders only this image, no merchant
+       name, so the wordmark has to live inside the file. -->
+  <g transform="translate(2 2) scale(3)">
+    <rect x="1" y="1" width="30" height="30" rx="7.5" stroke="#E6EDF3" stroke-opacity="0.22" />
+    <rect x="7" y="7" width="5" height="5" rx="1.2" fill="#58a6ff" />
+    <rect x="13.5" y="7" width="5" height="5" rx="1.2" fill="#58a6ff" fill-opacity="0.75" />
+    <rect x="20" y="7" width="5" height="5" rx="1.2" fill="#58a6ff" fill-opacity="0.4" />
+    <rect x="7" y="13.5" width="5" height="5" rx="1.2" fill="#58a6ff" fill-opacity="0.75" />
+    <rect x="13.5" y="13.5" width="5" height="5" rx="1.2" fill="#58a6ff" />
+    <rect x="20.5" y="14" width="4" height="4" rx="1" stroke="#58a6ff" stroke-opacity="0.45" />
+    <rect x="7" y="20" width="5" height="5" rx="1.2" fill="#58a6ff" fill-opacity="0.4" />
+    <rect x="13.5" y="20" width="5" height="5" rx="1.2" fill="#58a6ff" fill-opacity="0.75" />
+    <rect x="20" y="20" width="5" height="5" rx="1.2" fill="#58a6ff" />
+  </g>
+  <text x="112" y="66" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="-1.2" fill="#E6EDF3">Tessera</text>
+</svg>
