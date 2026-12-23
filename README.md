@@ -167,6 +167,11 @@ manual proof/smoke driver for the hosted endpoint: by default it starts a local 
 the real `tessera` CLI, or pass `--url https://tessera.storage/mcp` (or `TESSERA_MCP_URL`) to
 smoke the deployed endpoint (see its header for the env it needs).
 
+`npm test` includes a tool-schema snapshot guard: `test/tool-schema-snapshot.test.mjs` compares
+both servers' `tools/list` and instructions against the committed `test/snapshots/tools.json` and
+fails on any drift, so a tool-description or schema change is always an intended diff. To accept
+a deliberate change, run `npm run snapshot:accept` and commit the updated snapshot.
+
 ## License
 
 MIT

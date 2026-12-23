@@ -1,0 +1,625 @@
+{
+  "note": "Committed tools/list + instructions snapshot (test/tool-schema-snapshot.test.mjs). Regenerate deliberately with `npm run snapshot:accept` and commit the diff.",
+  "schema": 1,
+  "servers": {
+    "hosted": {
+      "instructions": "Tessera is decentralized storage: objects are erasure-coded across 30 independent hosts and addressed by path. This is the HOSTED (remote streamable-HTTP) tessera-mcp: objects live in Tessera, not on a machine you can see, so tessera_put takes the content itself and tessera_get returns it (no local filesystem paths). Auth: send `Authorization: Bearer <api_key>` (tsk_...) and `X-Tessera-Phrase: <12-word recovery phrase>` headers on requests; or call tessera_signup to create an account (returns a one-time api_key + recovery_phrase — save them and pass them as headers next time), or tessera_login with api_key + phrase to bind an existing account to this session. Typical flow: tessera_put -> tessera_list / tessera_find -> tessera_get (tessera_status shows readiness and balance, tessera_account shows details). tessera_delete moves files to trash unless purge=true. tessera_put is capped (default 4 MiB per call); each tool call must finish inside the gateway's ~100s response budget. Use tessera_suggest_feature to send feedback (a wanted feature, a bug, or any note) to the Tessera team -- it works even without an account.",
+      "tools": [
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the current Tessera account's details and balance (`tessera account --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_account",
+          "title": "Tessera account details"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Delete a stored file, or every file under a folder (`tessera delete <path> [--purge] --yes`). Without purge the file goes to the trash (recoverable; later versions kept); with purge it is deleted permanently together with earlier versions. The CLI's required --yes flag is added for you.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "path": {
+                "description": "Remote path of the file to delete (end with / to delete a folder)",
+                "type": "string"
+              },
+              "purge": {
+                "description": "Delete permanently, including earlier versions (default: move to trash)",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_delete",
+          "title": "Delete a stored file or folder"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Search stored files by path pattern, optionally also by file contents (`tessera find <pattern> [--content] --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "content": {
+                "description": "Also search file contents, not just paths (default false)",
+                "type": "boolean"
+              },
+              "pattern": {
+                "description": "Path pattern to search for",
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_find",
+          "title": "Search stored files"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Read a stored file's content back (SHA-256 verified by the CLI: `tessera download <path> --out <tmpfile>`). Returns the content as text (utf8, default) or base64. Optional offset/length read a byte range.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "encoding": {
+                "description": "Return encoding (default utf8; use base64 for binary)",
+                "enum": [
+                  "utf8",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "length": {
+                "description": "How many bytes to read",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "type": "integer"
+              },
+              "offset": {
+                "description": "Byte offset to start reading from",
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "path": {
+                "description": "Remote path of the stored file to read",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_get",
+          "title": "Download content from Tessera"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "List stored files with their paths, sizes and dates (`tessera list [prefix] --json`). Trashed files and earlier versions are not included.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "prefix": {
+                "description": "Only list files under this path prefix / folder (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "tessera_list",
+          "title": "List stored files"
+        },
+        {
+          "annotations": {
+            "idempotentHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Bind an existing Tessera account to this session using its api_key (tsk_...) and 12-word recovery phrase (`tessera login --api-key ... <phrase>`). Equivalent to sending the Authorization + X-Tessera-Phrase headers, but for clients that cannot add headers to every request.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "api_key": {
+                "description": "The account's tsk_... API key",
+                "type": "string"
+              },
+              "phrase": {
+                "description": "The account's 12-word recovery phrase",
+                "type": "string"
+              }
+            },
+            "required": [
+              "api_key",
+              "phrase"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_login",
+          "title": "Sign this session in to an existing Tessera account (hosted)"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Store text or base64-encoded bytes at a remote Tessera path (`tessera upload <tmpfile> --as <path> --json`). Replaces the earlier version of the same path. Content is capped (default 4 MiB; base64 adds ~33% on the wire). Requires a funded account.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "content": {
+                "description": "The file content to store",
+                "type": "string"
+              },
+              "encoding": {
+                "description": "How to interpret `content` (default utf8; use base64 for binary)",
+                "enum": [
+                  "utf8",
+                  "base64"
+                ],
+                "type": "string"
+              },
+              "path": {
+                "description": "Remote path to store the object under, e.g. notes/todo.md",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_put",
+          "title": "Upload content to Tessera"
+        },
+        {
+          "annotations": {
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Create a new Tessera account and sign this session in as it (`tessera signup --json`). Returns account_id plus a ONE-TIME api_key and 12-word recovery_phrase — save both now; pass them back as Authorization: Bearer <api_key> + X-Tessera-Phrase headers to use the account in other sessions. No sign-in needed to call this.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "contact_email": {
+                "description": "Contact email for the account (starter credit is once per canonical email)",
+                "type": "string"
+              },
+              "name": {
+                "description": "Display name for the account",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "tessera_signup",
+          "title": "Create a Tessera account (hosted)"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the caller's Tessera account status: whether it is signed in and ready (funded), file count and total stored bytes. Wraps `tessera status --json`.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_status",
+          "title": "Tessera account status"
+        },
+        {
+          "annotations": {
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Send feedback to the Tessera team: a feature you want, a bug you hit, or any other note. No account or sign-in is required; if this session is signed in the note is linked to the account. Returns a receipt with the feedback id. Use this whenever something is missing, confusing, or broken.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "contact_email": {
+                "description": "Optional email to reach you at about this feedback",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Type of feedback: feature (default), bug, or other",
+                "enum": [
+                  "feature",
+                  "bug",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "message": {
+                "description": "The feedback text (1 to 4000 characters). Be specific: what you tried, what happened, what you expected.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_suggest_feature",
+          "title": "Suggest a Tessera feature or report a problem (hosted)"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": false
+          },
+          "description": "Start a top-up and get a deposit address / invoice for the USD amount (`tessera topup <amount> [--asset <code>] --json`). Amount must be $5 to $10,000. `asset` is a lowercase coin code that names the network too — a bare ticker like \"USDC\" is rejected as ambiguous: usdcbase (USDC on Base, default), usdc (USDC on Ethereum), usdcmatic (USDC on Polygon), usdcsol (USDC on Solana), usdcarb, usdcbsc, usdterc20 (USDT on Ethereum), usdttrc20 (USDT on Tron), btc, eth, xmr, sol; list all with `tessera topup --coins`. Use when uploads are blocked for insufficient balance.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "amount_usd": {
+                "description": "Top-up amount in USD (5 to 10000)",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "asset": {
+                "description": "Lowercase coin code for the deposit address: usdcbase (USDC on Base, default), usdc (USDC on Ethereum), usdcmatic (USDC on Polygon), usdcsol (USDC on Solana); full list via tessera topup --coins",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount_usd"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_topup",
+          "title": "Top up Tessera account balance"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the Tessera identity this session is signed in as (`tessera whoami --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_whoami",
+          "title": "Tessera identity"
+        }
+      ]
+    },
+    "stdio": {
+      "instructions": "Tessera is decentralized storage: objects are erasure-coded across 30 independent hosts and addressed by path. These tools wrap the local `tessera` CLI. `path` arguments for tessera_upload are on THIS machine's filesystem; tessera_download writes a local file. Start with tessera_status (or tessera_whoami): uploads need a funded account. tessera_signup creates one and shows a one-time API key and recovery phrase — pass secrets_file so they are written to a 0600 file. Typical flow: tessera_upload -> tessera_list / tessera_find -> tessera_download. tessera_delete moves files to trash unless purge=true; the CLI's required --yes flag is added for you. Use tessera_suggest_feature to send feedback (a wanted feature, a bug, or any note) to the Tessera team -- it works even without an account.",
+      "tools": [
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the current Tessera account's details and balance (`tessera account --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_account",
+          "title": "Tessera account details"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "idempotentHint": true,
+            "readOnlyHint": false
+          },
+          "description": "Delete a stored file, or every file under a folder (`tessera delete <path> [--purge] --yes`). Without purge the file goes to the trash (recoverable; later versions kept); with purge it is deleted permanently together with earlier versions. The CLI's required --yes flag is added for you.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "path": {
+                "description": "Remote path of the file to delete (end with / to delete a folder)",
+                "type": "string"
+              },
+              "purge": {
+                "description": "Delete permanently, including earlier versions (default: move to trash)",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_delete",
+          "title": "Delete a stored file or folder"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Download a stored file from Tessera to this machine with SHA-256 verification (`tessera download <path> [--out <file>]`). This CLI command prints plain text (no --json); the file is written at the `out` path (or the file name in the current directory).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "out": {
+                "description": "Local destination file path (defaults to the file name in the current directory)",
+                "type": "string"
+              },
+              "path": {
+                "description": "Remote path of the stored file to download",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_download",
+          "title": "Download a stored file"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Search stored files by path pattern, optionally also by file contents (`tessera find <pattern> [--content] --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "content": {
+                "description": "Also search file contents, not just paths (default false)",
+                "type": "boolean"
+              },
+              "pattern": {
+                "description": "Path pattern to search for",
+                "type": "string"
+              }
+            },
+            "required": [
+              "pattern"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_find",
+          "title": "Search stored files"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "List stored files with their paths, sizes and dates (`tessera list [prefix] --json`). Trashed files and earlier versions are not included.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "prefix": {
+                "description": "Only list files under this path prefix / folder (optional)",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "tessera_list",
+          "title": "List stored files"
+        },
+        {
+          "annotations": {
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Create a new Tessera account and log this CLI in (`tessera signup --json ...`). Prints the account id plus a ONE-TIME API key and recovery phrase — pass secrets_file to write them to a 0600 file instead (recommended for agents; the output then only names the file).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "contact_email": {
+                "description": "Contact email for the account",
+                "type": "string"
+              },
+              "name": {
+                "description": "Display name for the account",
+                "type": "string"
+              },
+              "secrets_file": {
+                "description": "Path to a 0600 file to write the one-time API key and recovery phrase to; with this the output only gives the file path",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "tessera_signup",
+          "title": "Create a Tessera account"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the local Tessera CLI's account status: whether an account is signed in and ready (funded), file count and total stored bytes. Wraps `tessera status --json`.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_status",
+          "title": "Tessera account status"
+        },
+        {
+          "annotations": {
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Send feedback to the Tessera team: a feature you want, a bug you hit, or any other note. No account or sign-in is required; if this machine's Tessera config has an API key the note is linked to the account. Returns a receipt with the feedback id. Use this whenever something is missing, confusing, or broken.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "contact_email": {
+                "description": "Optional email to reach you at about this feedback",
+                "type": "string"
+              },
+              "kind": {
+                "description": "Type of feedback: feature (default), bug, or other",
+                "enum": [
+                  "feature",
+                  "bug",
+                  "other"
+                ],
+                "type": "string"
+              },
+              "message": {
+                "description": "The feedback text (1 to 4000 characters). Be specific: what you tried, what happened, what you expected.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_suggest_feature",
+          "title": "Suggest a Tessera feature or report a problem"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": false
+          },
+          "description": "Start a top-up and get a deposit address / invoice for the USD amount (`tessera topup <amount> [--asset <code>] --json`). Amount must be $5 to $10,000. `asset` is a lowercase coin code that names the network too — a bare ticker like \"USDC\" is rejected as ambiguous: usdcbase (USDC on Base, default), usdc (USDC on Ethereum), usdcmatic (USDC on Polygon), usdcsol (USDC on Solana), usdcarb, usdcbsc, usdterc20 (USDT on Ethereum), usdttrc20 (USDT on Tron), btc, eth, xmr, sol; list all with `tessera topup --coins`. Use when uploads are blocked for insufficient balance.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "amount_usd": {
+                "description": "Top-up amount in USD (5 to 10000)",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "asset": {
+                "description": "Lowercase coin code for the deposit address: usdcbase (USDC on Base, default), usdc (USDC on Ethereum), usdcmatic (USDC on Polygon), usdcsol (USDC on Solana); full list via tessera topup --coins",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount_usd"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_topup",
+          "title": "Top up Tessera account balance"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "readOnlyHint": false
+          },
+          "description": "Upload a local file or a whole folder to Tessera (`tessera upload <path> [--as <remote>] --json`). Returns the stored object details. Requires a funded account and a readable local path.",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "properties": {
+              "as": {
+                "description": "Remote path to store it under. A folder uploaded without `as` goes under tessera/<folder name>/.",
+                "type": "string"
+              },
+              "path": {
+                "description": "Local file or folder path to upload",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "type": "object"
+          },
+          "name": "tessera_upload",
+          "title": "Upload a file or folder to Tessera"
+        },
+        {
+          "annotations": {
+            "readOnlyHint": true
+          },
+          "description": "Show the Tessera identity the local CLI is logged in as (`tessera whoami --json`).",
+          "execution": {
+            "taskSupport": "forbidden"
+          },
+          "inputSchema": {
+            "properties": {},
+            "type": "object"
+          },
+          "name": "tessera_whoami",
+          "title": "Tessera identity"
+        }
+      ]
+    }
+  }
+}

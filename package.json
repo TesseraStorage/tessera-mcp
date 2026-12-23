@@ -28,8 +28,9 @@
   "scripts": {
     "start": "node bin/tessera-mcp.js",
     "start:http": "node bin/tessera-mcp-http.js",
-    "test": "node --test test/smoke.test.mjs test/hosted.test.mjs test/routines.test.mjs test/plugin-manifest.test.mjs",
-    "test:real-cli": "node --test test/real-cli.test.mjs"
+    "test": "node --test test/smoke.test.mjs test/hosted.test.mjs test/routines.test.mjs test/plugin-manifest.test.mjs test/tool-schema-snapshot.test.mjs",
+    "test:real-cli": "node --test test/real-cli.test.mjs",
+    "snapshot:accept": "node scripts/tool-snapshot.mjs --accept"
   },
   "keywords": [
     "mcp",
