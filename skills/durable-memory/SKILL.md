@@ -49,7 +49,7 @@ memory/<agent>/handoff.md      # what the next session should know
 - **Dates in paths** (`notes/2026-12-19-topic.md`) keep `list` sortable and make cleanup easy.
 - **Keep INDEX.md small** — it is loaded first every session. One line per note, with its path.
 - **Delete with care.** `tessera delete <path> --yes` moves to trash (recoverable, still billed); `--purge` is permanent. `tessera trash list` shows trashed items. If the path has earlier versions, the newest earlier version becomes the current file after a delete (the deleted copy is in trash).
-- **Watch the balance.** A funded account credits technical validation only once; `tessera status --json` (readiness) and `usage --json` tell you where the account stands. Top up with `tessera topup 5 --json` when transfers stop for insufficient balance.
+- **Watch the balance.** A funded account credits technical validation only once; `tessera status --json` (readiness) and `usage --json` tell you where the account stands. A new account gets a $5 starter credit for 30 days after its trial upload and download (one per email). Top up with `tessera topup 5 --json` when transfers stop for insufficient balance.
 - **One namespace per agent.** Two agents writing the same path overwrite each other's current version — keep `memory/<agent>/` separate.
 
 ## Helper script

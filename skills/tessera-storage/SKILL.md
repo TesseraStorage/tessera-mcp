@@ -38,7 +38,7 @@ tessera account --json
 tessera whoami --json
 ```
 
-New accounts start in **technical validation**: one upload and one download at $0.00 are allowed. After that, transfers stop with *Insufficient balance — top up to continue*. Check the `readiness` object (`can_upload`, `state`, `message`) in `status --json` before uploading.
+New accounts start in **technical validation**: one upload and one download at $0.00 are allowed. After that, transfers stop with *Insufficient balance — top up to continue*. Check the `readiness` object (`can_upload`, `state`, `message`) in `status --json` before uploading. When the trial upload and download complete, a $5 starter credit is granted for 30 days (one per email); `tessera status --json` then shows `starter_credit_usd` and `starter_credit_expires_at`.
 
 ## Top up
 

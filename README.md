@@ -75,6 +75,8 @@ or clone the repo and point your MCP client at `node /path/to/tessera-mcp/bin/te
 
 The CLI's required confirmation flag (`--yes` for `delete`) is added for you. `--json` output is pretty-printed when it parses as JSON; failures come back as tool errors (`isError: true`) with the CLI's stderr text.
 
+New accounts start with a short trial (one upload up to 40 MiB and one download). After that trial upload and download, a $5 starter credit is granted for 30 days, one per email.
+
 ## Environment
 
 - `TESSERA_BIN` — path or name of the `tessera` executable (default `tessera`).

@@ -24,6 +24,8 @@ No account yet? Open a session without headers and call the `tessera_signup` too
 (`name` is optional). It creates the account and returns the API key and recovery
 phrase **once** — store both; send them as headers on later requests.
 `tessera_login` does the same with credentials you already have.
+New accounts start with a trial (one upload and one download); when it completes, a $5
+starter credit is granted for 30 days, one per email.
 
 Missing or bad credentials do not return an HTTP 401: the tool call itself answers
 with `isError: true` and a short explanation, so the agent can sign up or fix the
